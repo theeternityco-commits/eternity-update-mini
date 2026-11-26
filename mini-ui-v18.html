@@ -2485,10 +2485,19 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         function runAppUpdateCheck() {
             if (window.Android && window.Android.checkForUpdateNow) window.Android.checkForUpdateNow();
         }
+        // เลขเวอร์ชันที่โชว์ = 1.<เลขหน้าจอ> (ก๊อง 26 พ.ย. 2569: "แพทไปไกลแล้ว เป็น 1.18") — หน้าจอ 18 = v1.18 · 19 = v1.19 …
+        // แอปส่งมาเป็น "v1.0 (apk N · ui M)" (เลข 1.0 คือ versionName ของแอปที่ไม่เคยขยับ) → โชว์ "v1.M (apk N · ui M)"
+        function displayVersion(raw) {
+            const s = String(raw || '');
+            const m = s.match(/ui\s*(\d+)/);
+            let ui = m ? parseInt(m[1], 10) : 0;
+            if (!ui) { try { ui = parseInt(document.querySelector('meta[name="eternity-mini-ui"]').content, 10) || 0; } catch (e) {} }
+            return ui ? s.replace(/^v[\d.]+/, 'v1.' + ui) : s;
+        }
         function refreshVersionLabel() {
             try {
                 const el = document.getElementById('app-version-label');
-                if (el && window.Android && window.Android.getAppVersion) el.textContent = window.Android.getAppVersion();
+                if (el && window.Android && window.Android.getAppVersion) el.textContent = displayVersion(window.Android.getAppVersion());
             } catch (e) {}
         }
 
